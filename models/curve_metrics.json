@@ -1,5 +1,5 @@
 {
-  "built_at": "2026-11-22T17:31:48.298915+00:00",
+  "built_at": "2026-11-29T18:25:31.053593+00:00",
   "params": {
     "halflife_days": 365,
     "shrink_k": 3,
@@ -9,64 +9,64 @@
     "week_cap": 9,
     "week_smooth_window": 3
   },
-  "distinct_days": 2181,
-  "date_range": "2020-11-08 -> 2026-11-22",
+  "distinct_days": 2187,
+  "date_range": "2020-11-08 -> 2026-11-29",
   "n_curves": 71,
   "coverage_by_phase": {
     "dead_week": {
       "cells": 340,
-      "min_n_eff": 0.68,
-      "median_n_eff": 2.36
+      "min_n_eff": 0.67,
+      "median_n_eff": 2.33
     },
     "finals": {
       "cells": 340,
-      "min_n_eff": 0.69,
-      "median_n_eff": 2.39
+      "min_n_eff": 0.68,
+      "median_n_eff": 2.36
     },
     "first_week": {
       "cells": 440,
       "min_n_eff": 0.0,
-      "median_n_eff": 2.78
+      "median_n_eff": 2.74
     },
     "holiday": {
       "cells": 320,
       "min_n_eff": 0.08,
-      "median_n_eff": 1.18
+      "median_n_eff": 1.16
     },
     "regular": {
       "cells": 472,
       "min_n_eff": 0.0,
-      "median_n_eff": 37.61
+      "median_n_eff": 37.2
     },
     "spring_break": {
       "cells": 468,
       "min_n_eff": 0.0,
-      "median_n_eff": 1.24
+      "median_n_eff": 1.23
     },
     "summer_break_5": {
       "cells": 448,
       "min_n_eff": 0.0,
-      "median_n_eff": 3.04
+      "median_n_eff": 3.0
     },
     "summer_break_6": {
       "cells": 440,
       "min_n_eff": 0.0,
-      "median_n_eff": 5.94
+      "median_n_eff": 5.86
     },
     "summer_break_7": {
       "cells": 440,
       "min_n_eff": 0.0,
-      "median_n_eff": 6.45
+      "median_n_eff": 6.37
     },
     "summer_break_8": {
       "cells": 440,
       "min_n_eff": 0.0,
-      "median_n_eff": 4.86
+      "median_n_eff": 4.79
     },
     "winter_break": {
       "cells": 440,
       "min_n_eff": 0.0,
-      "median_n_eff": 4.27
+      "median_n_eff": 4.21
     }
   }
 }
