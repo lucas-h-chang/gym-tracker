@@ -117,8 +117,8 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  // The pair confirms the first reading was invalid too. Without this repair,
-  // every outage leaves one poisoned observation in the next nightly build.
+  // A confirmed low run invalidates the preceding two low slots too. Otherwise
+  // the first two low readings would leak into the next nightly build.
   try {
     await invalidatePriorReadings(supabase, stall);
   } catch (error) {

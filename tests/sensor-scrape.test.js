@@ -5,7 +5,7 @@ const vm=require('node:vm');
 const hours=require('../api/_hours');
 const sensor=require('../api/_sensor');
 
-test('scraper confirms a low pair, invalidates both, stays down at six people, then recovers',async()=>{
+test('scraper confirms three low slots, invalidates all three, stays down at six people, then recovers',async()=>{
   const rows=[];
   let time=new Date('2026-10-07T16:15:10-07:00'),count=60;
   const sb={from:()=>{
@@ -42,9 +42,13 @@ test('scraper confirms a low pair, invalidates both, stays down at six people, t
   }
   await scrape('2026-10-07T16:15:10-07:00',60);
   assert.equal((await scrape('2026-10-07T16:30:10-07:00',2)).sensor_ok,true);
-  assert.equal((await scrape('2026-10-07T16:45:10-07:00',6)).sensor_ok,false);
-  assert.deepEqual(rows.map(row=>row.sensor_ok),[true,false,false]);
+  assert.equal((await scrape('2026-10-07T16:45:10-07:00',6)).sensor_ok,true);
+  assert.deepEqual(rows.map(row=>row.sensor_ok),[true,true,true]);
   assert.equal((await scrape('2026-10-07T17:00:10-07:00',7)).sensor_ok,false);
+  assert.deepEqual(rows.map(row=>row.sensor_ok),[true,false,false,false]);
   assert.equal((await scrape('2026-10-07T17:15:10-07:00',50)).sensor_ok,true);
-  assert.deepEqual(rows.map(row=>row.people_count),[60,2,6,7,50]);
+  assert.equal((await scrape('2026-10-07T17:30:10-07:00',225)).sensor_ok,false);
+  assert.equal((await scrape('2026-10-07T17:45:10-07:00',224)).sensor_ok,true);
+  assert.deepEqual(rows.map(row=>row.people_count),[60,2,6,7,50,225,224]);
+  assert.equal(rows[4].sensor_ok,true,'high reading does not retroactively invalidate healthy data');
 });

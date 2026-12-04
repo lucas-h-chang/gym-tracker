@@ -1,11 +1,13 @@
-// Shared scraper/live-pill rule. Two consecutive quarter-hour readings <=25%
-// are invalid inside [open+15min, close-15min]. Raw readings remain in history.
-// A current count above 25% clears the alarm; 6 people no longer counts as recovery.
+// Shared scraper/live-pill rule: three consecutive interior quarter-hour slots
+// below 20% confirm a low run. Counts >=150% are invalid immediately.
+// Flag rather than delete: raw readings remain available for investigation.
 const { ptNow, getOpenHours } = require('./_hours');
 const MAX_CAPACITY = 150;
-const OUTAGE_PCT = 25;
+const OUTAGE_PCT = 20;
 const FLOOR_COUNT = MAX_CAPACITY * OUTAGE_PCT / 100;
-const STALL_RUN = 2;
+const HIGH_PCT = 150;
+const HIGH_COUNT = MAX_CAPACITY * HIGH_PCT / 100;
+const STALL_RUN = 3;
 const WINDOW_MS = 45 * 60 * 1000;
 
 function interior(pt) {
@@ -14,12 +16,15 @@ function interior(pt) {
   return close > open && minutes >= open * 60 + 15 && minutes <= close * 60 - 15;
 }
 function slot(pt) { return pt.hour * 4 + Math.floor(pt.minute / 15); }
-function low(count) { return Number.isFinite(count) && count >= 0 && count <= FLOOR_COUNT; }
+function low(count) { return Number.isFinite(count) && count >= 0 && count < FLOOR_COUNT; }
 
 // Pure logic, also exercised against fixtures shared with the Python escape hatch.
 function evaluateSensorReading(rows, currentCount, now = new Date()) {
   const pt = ptNow(now);
-  if (!low(currentCount)) return { stalled: false, reason: 'count above 25% or invalid' };
+  if (Number.isFinite(currentCount) && currentCount >= HIGH_COUNT) {
+    return { stalled: true, reason: 'count at or above 150%', timestamps: [] };
+  }
+  if (!low(currentCount)) return { stalled: false, reason: 'count at or above 20% or invalid' };
   if (!interior(pt)) return { stalled: false, reason: 'outside interior open hours' };
   const currentSlot = slot(pt);
   const prior = (rows || []).filter(row => {
@@ -28,18 +33,18 @@ function evaluateSensorReading(rows, currentCount, now = new Date()) {
     const previousPT = ptNow(new Date(ms));
     return previousPT.date === pt.date && slot(previousPT) < currentSlot;
   }).sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
-  const last = prior[0];
-  if (!last) return { stalled: false, reason: 'no previous distinct slot' };
-  const previousPT = ptNow(new Date(last.timestamp));
-  if (slot(previousPT) !== currentSlot - 1 || !interior(previousPT) || !low(last.people_count)) {
-    return { stalled: false, reason: 'previous slot missing, outside margins, or above 25%' };
+  const timestamps = [];
+  for (let offset = 1; offset < STALL_RUN; offset++) {
+    const bin = prior.filter(row => slot(ptNow(new Date(row.timestamp))) === currentSlot - offset);
+    const last = bin[0];
+    if (!last || !interior(ptNow(new Date(last.timestamp))) || !low(last.people_count)) {
+      return { stalled: false, reason: 'previous slot missing, outside margins, or not low' };
+    }
+    // Latest reading represents each slot; flag all its low duplicates too.
+    timestamps.push(...bin.filter(row => low(row.people_count)).map(row => row.timestamp));
   }
-  // Include timestamp duplicates in the confirmed prior bin so none can leak
-  // into training after the first observation is retroactively invalidated.
-  const timestamps = prior.filter(row => slot(ptNow(new Date(row.timestamp))) === currentSlot - 1
-    && low(row.people_count)).map(row => row.timestamp);
-  return { stalled: true, reason: 'two consecutive readings at or below 25%',
-    since: last.timestamp, timestamps: [...new Set(timestamps)] };
+  return { stalled: true, reason: 'three consecutive readings below 20%',
+    since: timestamps[timestamps.length - 1], timestamps: [...new Set(timestamps)] };
 }
 
 async function isSensorStalled(supabase, currentCount, now = new Date()) {
@@ -58,7 +63,7 @@ async function isSensorStalled(supabase, currentCount, now = new Date()) {
   }
 }
 
-// Called by the scraper after inserting the second invalid reading. The live
+// Called by the scraper after confirming the third low reading. The live
 // endpoint only reads history. Retry this idempotent, timestamp-bounded update.
 async function invalidatePriorReadings(supabase, stall, { sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
   if (!stall.stalled || !stall.timestamps?.length) return;
@@ -67,8 +72,8 @@ async function invalidatePriorReadings(supabase, stall, { sleep = ms => new Prom
     try {
       const { error } = await supabase.from('capacity_log').update({ sensor_ok: false })
         // PostgREST parses the filter as an integer, matching people_count.
-        // <=37 is equivalent to <=37.5 for stored whole-person counts.
-        .in('timestamp', stall.timestamps).lte('people_count', Math.floor(FLOOR_COUNT));
+        // <30 means <=29 for stored whole-person counts.
+        .in('timestamp', stall.timestamps).lte('people_count', Math.ceil(FLOOR_COUNT) - 1);
       if (error) throw error;
       return;
     } catch (error) {
@@ -78,4 +83,4 @@ async function invalidatePriorReadings(supabase, stall, { sleep = ms => new Prom
   }
   throw failure;
 }
-module.exports = { isSensorStalled, evaluateSensorReading, invalidatePriorReadings, OUTAGE_PCT, FLOOR_COUNT, STALL_RUN };
+module.exports = { isSensorStalled, evaluateSensorReading, invalidatePriorReadings, OUTAGE_PCT, FLOOR_COUNT, HIGH_PCT, HIGH_COUNT, STALL_RUN };

@@ -46,7 +46,7 @@ const RANGE_DB_TO_DISPLAY = {
 function buildTodayActuals(rows, today) {
   const bins = {};
   rows.forEach(row => {
-    if (row.sensor_ok === false || !Number.isFinite(row.percent_full) || row.percent_full < 0) return;
+    if (row.sensor_ok === false || !Number.isFinite(row.percent_full) || row.percent_full < 0 || row.percent_full >= 150) return;
     const d  = new Date(row.timestamp);
     const pt = new Date(d.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
     const ds = `${pt.getFullYear()}-${String(pt.getMonth()+1).padStart(2,'0')}-${String(pt.getDate()).padStart(2,'0')}`;
@@ -66,7 +66,8 @@ function buildTodayActuals(rows, today) {
 
 
 // Inspect raw readings, including sensor_ok=false rows omitted from the graph.
-// Match its quarter-hour bins; retries in one bin must not count as two readings.
+// Use distinct quarter-hour bins, matching the scraper. Three interior readings
+// below 20% or one open-hours reading >=150% trigger the daily warning.
 function hasSensorWarning(rows, dateStr, nowHour) {
   const day = new Date(dateStr + 'T12:00:00');
   const { open, close } = getOpenHours(day.getDay(), day);
@@ -81,10 +82,13 @@ function hasSensorWarning(rows, dateStr, nowHour) {
     bins.set(slot, row.percent_full);
   });
   let previousLow = null;
+  let lowRun = 0;
   for (const [slot, pct] of bins) {
+    if (slot >= open && slot < close && slot <= nowHour && Number.isFinite(pct) && pct >= 150) return true;
     const low = slot >= open + 0.25 && slot <= close - 0.25 && slot <= nowHour
-      && Number.isFinite(pct) && pct >= 0 && pct < 30;
-    if (low && previousLow === slot - 0.25) return true;
+      && Number.isFinite(pct) && pct >= 0 && pct < 20;
+    lowRun = low ? (previousLow === slot - 0.25 ? lowRun + 1 : 1) : 0;
+    if (lowRun >= 3) return true;
     previousLow = low ? slot : null;
   }
   return false;

@@ -1,98 +1,197 @@
 [
   {
-    "name": "two low readings confirm",
+    "name": "three low slots confirm",
     "now": "2026-10-07T17:30:10-07:00",
-    "count": 20,
+    "count": 2,
     "rows": [
       {
         "timestamp": "2026-10-07T17:15:10-07:00",
-        "people_count": 30
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
       }
     ],
     "stalled": true
   },
   {
-    "name": "six people is not recovery",
+    "name": "two low slots do not confirm",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "single low slot does not confirm",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [],
+    "stalled": false
+  },
+  {
+    "name": "29 people is below 20 percent",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 29,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 29
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 29
+      }
+    ],
+    "stalled": true
+  },
+  {
+    "name": "exactly 20 percent recovers",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 30,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "20 percent prior interrupts run",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 30
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "six people is still low",
     "now": "2026-10-07T17:30:10-07:00",
     "count": 6,
     "rows": [
       {
         "timestamp": "2026-10-07T17:15:10-07:00",
         "people_count": 2
-      }
-    ],
-    "stalled": true
-  },
-  {
-    "name": "exactly 25 percent",
-    "now": "2026-10-07T17:30:10-07:00",
-    "count": 37.5,
-    "rows": [
-      {
-        "timestamp": "2026-10-07T17:15:10-07:00",
-        "people_count": 37.5
-      }
-    ],
-    "stalled": true
-  },
-  {
-    "name": "above 25 percent recovers",
-    "now": "2026-10-07T17:30:10-07:00",
-    "count": 38,
-    "rows": [
-      {
-        "timestamp": "2026-10-07T17:15:10-07:00",
-        "people_count": 2
-      }
-    ],
-    "stalled": false
-  },
-  {
-    "name": "preceding healthy reading breaks pair",
-    "now": "2026-10-07T17:30:10-07:00",
-    "count": 2,
-    "rows": [
-      {
-        "timestamp": "2026-10-07T17:15:10-07:00",
-        "people_count": 38
       },
       {
         "timestamp": "2026-10-07T17:00:10-07:00",
         "people_count": 2
       }
     ],
+    "stalled": true
+  },
+  {
+    "name": "exactly 150 percent invalid immediately",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 225,
+    "rows": [],
+    "stalled": true
+  },
+  {
+    "name": "above 150 percent invalid immediately",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 226,
+    "rows": [],
+    "stalled": true
+  },
+  {
+    "name": "below 150 percent accepted",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 224,
+    "rows": [],
     "stalled": false
   },
   {
-    "name": "missing slot breaks pair",
+    "name": "high counts invalid even during opening grace",
+    "now": "2026-10-07T07:00:10-07:00",
+    "count": 225,
+    "rows": [],
+    "stalled": true
+  },
+  {
+    "name": "missing previous slot breaks run",
     "now": "2026-10-07T17:30:10-07:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-10-07T17:00:10-07:00",
         "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T16:45:10-07:00",
+        "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "duplicates in current slot cannot form pair",
+    "name": "missing older slot breaks run",
     "now": "2026-10-07T17:30:10-07:00",
     "count": 2,
     "rows": [
       {
-        "timestamp": "2026-10-07T17:30:04-07:00",
+        "timestamp": "2026-10-07T17:15:10-07:00",
         "people_count": 2
       },
       {
-        "timestamp": "2026-10-07T17:30:04-07:00",
+        "timestamp": "2026-10-07T16:45:10-07:00",
         "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "flagged prior still confirms",
+    "name": "duplicates do not count as a third slot",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "current slot cannot supply missing prior",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:30:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "flagged priors still confirm",
     "now": "2026-10-07T17:30:10-07:00",
     "count": 2,
     "rows": [
@@ -100,51 +199,144 @@
         "timestamp": "2026-10-07T17:15:10-07:00",
         "people_count": 2,
         "sensor_ok": false
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2,
+        "sensor_ok": false
       }
     ],
     "stalled": true
   },
   {
-    "name": "bad current count fails open",
+    "name": "latest healthy duplicate breaks run",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:15:12-07:00",
+        "people_count": 50
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "low duplicates all eligible for invalidation",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:15:12-07:00",
+        "people_count": 4
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": true
+  },
+  {
+    "name": "malformed count None",
     "now": "2026-10-07T17:30:10-07:00",
     "count": null,
     "rows": [
       {
         "timestamp": "2026-10-07T17:15:10-07:00",
         "people_count": 2
-      }
-    ],
-    "stalled": false
-  },
-  {
-    "name": "negative count rejected",
-    "now": "2026-10-07T17:30:10-07:00",
-    "count": -1,
-    "rows": [
+      },
       {
-        "timestamp": "2026-10-07T17:15:10-07:00",
+        "timestamp": "2026-10-07T17:00:10-07:00",
         "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "malformed previous count rejected",
+    "name": "malformed count -1",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": -1,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "malformed count True",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": true,
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "malformed count '2'",
+    "now": "2026-10-07T17:30:10-07:00",
+    "count": "2",
+    "rows": [
+      {
+        "timestamp": "2026-10-07T17:15:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "malformed prior count",
     "now": "2026-10-07T17:30:10-07:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-10-07T17:15:10-07:00",
         "people_count": "2"
+      },
+      {
+        "timestamp": "2026-10-07T17:00:10-07:00",
+        "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "opening slot does not confirm",
-    "now": "2026-10-07T07:15:10-07:00",
+    "name": "opening slot excluded",
+    "now": "2026-10-07T07:30:10-07:00",
     "count": 2,
     "rows": [
+      {
+        "timestamp": "2026-10-07T07:15:10-07:00",
+        "people_count": 2
+      },
       {
         "timestamp": "2026-10-07T07:00:10-07:00",
         "people_count": 2
@@ -153,10 +345,14 @@
     "stalled": false
   },
   {
-    "name": "first eligible pair",
-    "now": "2026-10-07T07:30:10-07:00",
+    "name": "first eligible triple",
+    "now": "2026-10-07T07:45:10-07:00",
     "count": 2,
     "rows": [
+      {
+        "timestamp": "2026-10-07T07:30:10-07:00",
+        "people_count": 2
+      },
       {
         "timestamp": "2026-10-07T07:15:10-07:00",
         "people_count": 2
@@ -165,12 +361,16 @@
     "stalled": true
   },
   {
-    "name": "last eligible pair",
+    "name": "last eligible triple",
     "now": "2026-10-07T22:45:10-07:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-10-07T22:30:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T22:15:10-07:00",
         "people_count": 2
       }
     ],
@@ -184,65 +384,89 @@
       {
         "timestamp": "2026-10-07T22:45:10-07:00",
         "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-07T22:30:10-07:00",
+        "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "closed Caltopia day",
+    "name": "closed Caltopia",
     "now": "2026-08-24T12:30:10-07:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-08-24T12:15:10-07:00",
         "people_count": 2
+      },
+      {
+        "timestamp": "2026-08-24T12:00:10-07:00",
+        "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "summer pair at end",
+    "name": "summer end",
     "now": "2026-07-06T19:45:10-07:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-07-06T19:30:10-07:00",
         "people_count": 2
+      },
+      {
+        "timestamp": "2026-07-06T19:15:10-07:00",
+        "people_count": 2
       }
     ],
     "stalled": true
   },
   {
-    "name": "summer closed evening",
+    "name": "summer closed",
     "now": "2026-07-06T20:00:10-07:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-07-06T19:45:10-07:00",
         "people_count": 2
-      }
-    ],
-    "stalled": false
-  },
-  {
-    "name": "Saturday closes at six",
-    "now": "2026-10-10T18:00:10-07:00",
-    "count": 2,
-    "rows": [
+      },
       {
-        "timestamp": "2026-10-10T17:45:10-07:00",
+        "timestamp": "2026-07-06T19:30:10-07:00",
         "people_count": 2
       }
     ],
     "stalled": false
   },
   {
-    "name": "winter timezone pair",
+    "name": "Saturday closed",
+    "now": "2026-10-10T18:00:10-07:00",
+    "count": 2,
+    "rows": [
+      {
+        "timestamp": "2026-10-10T17:45:10-07:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-10-10T17:30:10-07:00",
+        "people_count": 2
+      }
+    ],
+    "stalled": false
+  },
+  {
+    "name": "winter timezone",
     "now": "2026-12-02T17:30:10-08:00",
     "count": 2,
     "rows": [
       {
         "timestamp": "2026-12-02T17:15:10-08:00",
+        "people_count": 2
+      },
+      {
+        "timestamp": "2026-12-02T17:00:10-08:00",
         "people_count": 2
       }
     ],

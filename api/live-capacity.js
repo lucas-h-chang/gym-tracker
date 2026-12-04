@@ -5,7 +5,7 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_KEY
 );
 
-const { isSensorStalled } = require('./_sensor');
+const { isSensorStalled, HIGH_PCT } = require('./_sensor');
 
 const { readDensity } = require('./_density');
 const MAX_CAP     = 150;
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res) {
       // Carried through the cache rather than recomputed: the stall check
       // costs a capacity_log query, and the whole point of this row is that
       // 30 seconds of clients share one origin hit.
-      sensor_ok:    cached.sensor_ok !== false,
+      sensor_ok:    cached.sensor_ok !== false && cached.capacity_pct < HIGH_PCT,
       source:       'cache',
       age_seconds:  Math.round(ageSecs),
     });
@@ -66,8 +66,8 @@ module.exports = async function handler(req, res) {
     // Density does not error when the RSF's hardware dies — it keeps serving a
     // small plausible number. Without this the pill renders that number as
     // fact, and the trend and comparison cards then build confident sentences
-    // on top of it. Two consecutive quarter-hour readings at or below
-    // 25% within interior open hours trigger the shared api/_sensor.js rule.
+    // on top of it. Three consecutive interior quarter-hour readings below
+    // 20%, or one reading >=150%, trigger the shared api/_sensor.js rule.
     const stall = await isSensorStalled(supabase, count, new Date(now));
     if (stall.stalled) {
       console.warn(`[live-capacity] SENSOR STALL: ${stall.reason} (since ${stall.since})`);
@@ -100,7 +100,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({
         capacity_pct:   cached.capacity_pct,
         recorded_at:    cached.recorded_at,
-        sensor_ok:      cached.sensor_ok !== false,
+        sensor_ok:      cached.sensor_ok !== false && cached.capacity_pct < HIGH_PCT,
         source:         'cache_stale',
         age_seconds:    Math.round(ageSecs),
         upstream_error: err.message,

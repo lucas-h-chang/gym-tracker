@@ -52,10 +52,10 @@ def main():
     pct = round(count / MAX_CAP * 100, 1)
     sb.table("capacity_log").insert({"timestamp": now.isoformat(),
         "people_count": count, "percent_full": pct, "sensor_ok": not stall['stalled']}).execute()
-    if stall['stalled']:
+    if stall['stalled'] and stall.get('timestamps'):
         # Bounded/idempotent update; reuse retry handling for transient failures.
         execute_read(lambda: sb.table('capacity_log').update({'sensor_ok': False})
-            .in_('timestamp', stall['timestamps']).lte('people_count', math.floor(FLOOR_COUNT)))
+            .in_('timestamp', stall['timestamps']).lte('people_count', math.ceil(FLOOR_COUNT) - 1))
     print(f"[{now.isoformat()}] Saved: {count} people ({pct}%), sensor_ok={not stall['stalled']}")
 
 

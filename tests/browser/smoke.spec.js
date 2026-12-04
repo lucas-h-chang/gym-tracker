@@ -39,6 +39,7 @@ for (const width of [1280, 390]) test(`sensor warning appears above today's grap
   await mockNetwork(page, {readings:[
     {timestamp:'2026-09-16T17:15:00Z',percent_full:2,sensor_ok:false},
     {timestamp:'2026-09-16T17:30:00Z',percent_full:3,sensor_ok:false},
+    {timestamp:'2026-09-16T17:45:00Z',percent_full:4,sensor_ok:false},
   ]});
   await page.goto('/');
   await expect(page.locator('body')).not.toHaveClass(/loading/);
@@ -158,4 +159,19 @@ for (const ds of ['2026-11-27','2027-11-26']) test(`Thanksgiving weekend ${ds} s
     const opts=Chart.getChart(document.getElementById('pred-chart')).options.plugins.closedHours;
     return {open:opts.open,close:opts.close};
   })).toEqual({open:10,close:16});
+});
+
+for (const [name, readings, visible] of [
+  ['two low readings', [
+    {timestamp:'2026-09-16T17:15:00Z',percent_full:2,sensor_ok:true},
+    {timestamp:'2026-09-16T17:30:00Z',percent_full:3,sensor_ok:true},
+  ], false],
+  ['one 150 percent reading', [
+    {timestamp:'2026-09-16T17:15:00Z',percent_full:150,sensor_ok:false},
+  ], true],
+]) test(name + ' uses the new chart warning rule', async ({page}) => {
+  await mockNetwork(page,{readings}); await page.goto('/');
+  await expect(page.locator('body')).not.toHaveClass(/loading/);
+  if (visible) await expect(page.locator('#sensor-warning')).toBeVisible();
+  else await expect(page.locator('#sensor-warning')).toBeHidden();
 });
