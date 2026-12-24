@@ -18,11 +18,18 @@ def rows_at(start="2026-11-16T12:00:00-08:00", counts=(90,) * 20):
 
 
 def test_counted_time_not_three_times_as_much_evidence_and_short_lows_stay_valid():
-    rows = rows_at(counts=[90, 2, 3, 4, 5, 90, 0, 90])
+    rows = rows_at(counts=[90, 2, 3, 4, 5, 6, 7, 8, 90, 0, 90])
     samples = flag_outages(normalize(rows))
-    assert [r["valid"] for r in samples.values()] == [True, False, False, False, False, True, True, True]
+    assert [r["valid"] for r in samples.values()] == [True] + [False] * 7 + [True] * 3
     # No invalidation after just two five-minute lows.
-    assert all(r["valid"] for r in flag_outages(normalize(rows_at(counts=[0, 0]))).values())
+    assert all(r["valid"] for r in flag_outages(normalize(rows_at(counts=[0] * 6))).values())
+
+
+def test_screening_thresholds_and_raw_counts_are_preserved():
+    rows = rows_at(counts=[30] * 7 + [224, 225, 226])
+    samples = flag_outages(normalize(rows))
+    assert [r["valid"] for r in samples.values()] == [True] * 8 + [False] * 2
+    assert [r["people_count"] for r in samples.values()] == [r["people_count"] for r in rows]
 
 
 def test_missing_intervals_do_not_bridge_sensor_runs():
@@ -34,7 +41,7 @@ def test_missing_intervals_do_not_bridge_sensor_runs():
 def test_opening_zeros_preserved_closures_and_late_scrapes_excluded():
     rows = rows_at("2026-11-16T07:00:00-08:00", [0, 0, 0, 0])
     assert all(r["valid"] for r in flag_outages(normalize(rows)).values())
-    assert not normalize(rows_at("2026-11-26T12:00:00-08:00", [1]))
+    assert not normalize(rows_at("2026-08-23T12:00:00-07:00", [1]))
     rows[0]["observed_at"] = "2026-11-16T07:02:00-08:00"
     assert len(normalize(rows)) == 3
     assert normalize(rows_at(counts=[180])).popitem()[1]["actual"] == 120

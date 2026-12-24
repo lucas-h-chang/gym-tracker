@@ -5,6 +5,25 @@ const { PGlite } = require('@electric-sql/pglite');
 const { createHandler } = require('../api/scrape-5m');
 const { insertSample } = require('../api/_five_minute');
 
+test('production entry points never consume the pilot table or modules', () => {
+  // Guard the data boundary as production grows. Pilot modules and their tests
+  // are the only source files allowed to reference these names.
+  for (const dir of ['.', 'api', 'docs/js']) {
+    for (const name of fs.readdirSync(dir)) {
+      if (!/\.(py|js)$/.test(name) || name.startsWith('test_') || name.endsWith('.test.js')
+          || ['five_minute_health.py', 'scrape-5m.js', '_five_minute.js'].includes(name)) continue;
+      const path = `${dir}/${name}`;
+      assert.doesNotMatch(fs.readFileSync(path, 'utf8'),
+        /capacity_samples_5m|five_minute_health|require\(['"]\.\/_five_minute['"]\)/, path);
+    }
+  }
+  for (const name of fs.readdirSync('.github/workflows')) {
+    if (name === 'five_minute_health.yml') continue;
+    assert.doesNotMatch(fs.readFileSync(`.github/workflows/${name}`, 'utf8'),
+      /scrape-5m|five_minute_health|capacity_samples_5m/, name);
+  }
+});
+
 function fixture(overrides = {}) {
   const reads = [], writes = [];
   let at = new Date('2026-11-16T12:05:08-08:00');
@@ -39,7 +58,7 @@ test('experiment gates auth, opt-in, closures and summer evenings before any sid
   const f = fixture();
   assert.equal((await f.call({ method: 'POST' })).code, 405);
   assert.equal((await f.call({ headers: {} })).code, 401);
-  f.setTime('2026-11-26T12:05:00-08:00');
+  f.setTime('2026-08-23T12:05:00-07:00');
   assert.equal((await f.call()).body.skipped, 'closed');
   f.setTime('2026-07-20T20:05:00-07:00');
   assert.equal((await f.call()).body.skipped, 'closed');

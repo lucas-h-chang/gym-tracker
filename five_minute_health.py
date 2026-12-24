@@ -21,6 +21,7 @@ from supabase_io import client, execute_read
 PT = ZoneInfo("America/Los_Angeles")
 TABLE = "capacity_samples_5m"
 EXPERIMENT = "cadence-5m-v1"
+SCREENING_POLICY = "sensor-20pct-30min-high150-v1"
 TIMING_TOLERANCE = 90  # actual reading must land within 90s after its tick
 ARMS = ("production", "hold_5m", "hold_15m")
 
@@ -49,17 +50,20 @@ def normalize(rows):
 def flag_outages(samples):
     """Analysis-only sensor heuristic using ELAPSED TIME, not number of rows.
 
-    Like production, <=25% in the interior can indicate a dead counter. Require
-    a continuous run lasting >=15 real minutes, with <=7.5m between readings.
+    Like production, <20% in the interior can indicate a dead counter. Require
+    a continuous run lasting >=30 real minutes, with <=7.5m between readings.
+    Counts >=150% are excluded immediately. Raw stored samples are untouched.
     Exclude that entire confirmed run, including its initial observations.
     Short low runs and opening/closing lows remain genuine observations.
     This does not diagnose sensor truth or write flags to either table.
     """
     run = []
     for tick, row in sorted(samples.items()):
+        if row["actual"] >= 150:
+            row["valid"] = False
         lo, hi = get_open_hours(tick.strftime("%A"), tick.date())
         minute = tick.hour * 60 + tick.minute
-        low = row["actual"] <= 25 and lo * 60 + 15 <= minute <= hi * 60 - 15
+        low = row["actual"] < 20 and lo * 60 + 15 <= minute <= hi * 60 - 15
         if not low:
             run = []
             continue
@@ -67,7 +71,7 @@ def flag_outages(samples):
                     or (row["observed"] - run[-1]["observed"]).total_seconds() > 450):
             run = []
         run.append(row)
-        if (row["observed"] - run[0]["observed"]).total_seconds() >= 900:
+        if (row["observed"] - run[0]["observed"]).total_seconds() >= 1800:
             for item in run:
                 item["valid"] = False
     return samples
@@ -153,7 +157,7 @@ def render(rows, dates):
     controls = sum(row["production"].get("status") == "ok" for row in samples.values())
     lines = [f"FIVE-MINUTE COLLECTION — {EXPERIMENT}", f"Window: {dates[0]} through {dates[-1]}",
              f"On-time samples: {len(samples)}/{expected}; sensor-screened samples: {valid}; captured controls marked ok: {controls}/{len(samples)}.",
-             "Sensor screening is a <=25% sustained-low heuristic, not verified sensor ground truth."]
+             f"Sensor screening: {SCREENING_POLICY}; <20% for 30 elapsed minutes or >=150% immediately; not verified sensor ground truth."]
     changes, hidden = [], []
     for tick, row in samples.items():
         if not row["valid"]:
