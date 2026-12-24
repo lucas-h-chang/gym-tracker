@@ -17,7 +17,10 @@ function createHandler({ env = process.env, now = () => new Date(), artifact = c
     if (env.FIVE_MINUTE_SHADOW_ENABLED !== 'true')
       return res.status(200).json({ skipped: 'shadow disabled' });
     const before = now();
-    if (!isOpenNow(ptNow(before)).open) return res.status(200).json({ skipped: 'closed' });
+    const initial = ptNow(before), opening = isOpenNow(initial);
+    if (!opening.open) return res.status(200).json({ skipped: 'closed' });
+    if ((Math.floor((initial.hour * 60 + initial.minute) / 15) + 1) * 15 >= opening.closeH * 60)
+      return res.status(200).json({ skipped: 'no future open quarter-hour targets' });
     try {
       const sb = makeClient();
       const [result, control] = await Promise.all([
@@ -34,10 +37,12 @@ function createHandler({ env = process.env, now = () => new Date(), artifact = c
       const completed = now();
       // Do not archive targets already passed while reads/computation ran.
       const pt = ptNow(completed), minute = pt.hour * 60 + pt.minute + completed.getUTCSeconds() / 60;
-      if (pt.date !== ptNow(before).date || !isOpenNow(pt).open) throw new Error('closed during computation');
+      if (pt.date !== ptNow(before).date || !isOpenNow(pt).open)
+        return res.status(200).json({ skipped: 'closed during computation' });
       for (const arm of Object.values(payload.forecasts))
         for (const key of Object.keys(arm)) if (Number(key) * 15 <= minute) delete arm[key];
-      if (!Object.keys(payload.forecasts.production).length) throw new Error('no future targets');
+      if (!Object.keys(payload.forecasts.production).length)
+        return res.status(200).json({ skipped: 'no future open quarter-hour targets' });
       const row = { issue_tick: tickAt(before), issue_at: before.toISOString(),
         computed_at: completed.toISOString(), payload };
       // First successful issue wins; never overwrite an earlier live forecast.

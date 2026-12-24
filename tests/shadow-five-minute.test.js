@@ -123,3 +123,14 @@ test('shadow migration keeps production objects untouched and archive immutable/
     await assert.rejects(db.query("update five_minute_shadow_forecasts set payload='{}'"), /permission denied/);
   } finally { await db.close(); }
 });
+
+
+test('last open quarter-hour skips normally instead of causing cron errors', async () => {
+  let touched = false;
+  const handler = createHandler({ env: { SCRAPE_SECRET: 'test', FIVE_MINUTE_SHADOW_ENABLED: 'true' },
+    now: () => new Date('2026-12-21T22:47:00-08:00'), makeClient: () => { touched = true; throw new Error('unexpected'); } });
+  const res = { setHeader() {}, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
+  await handler({ method: 'GET', headers: { 'x-scrape-secret': 'test' } }, res);
+  assert.equal(res.code, 200); assert.equal(touched, false);
+  assert.equal(res.body.skipped, 'no future open quarter-hour targets');
+});
