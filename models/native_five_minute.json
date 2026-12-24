@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "policy": {
+    "id": "native-elapsed-5m-v1",
+    "features": [
+      "intercept",
+      "gap_day_20pp",
+      "gap_60m_20pp",
+      "gap_15m_20pp",
+      "gap_last_20pp",
+      "trend_30m_40ppph",
+      "trend_available",
+      "age_15m",
+      "coverage_60m",
+      "coverage_day_8h",
+      "since_open_8h",
+      "last_gap_x_age"
+    ],
+    "max_hold_minutes": 15,
+    "min_covered_minutes": 60,
+    "min_span_minutes": 75,
+    "recent_minutes": 60,
+    "fast_minutes": 15,
+    "trend_minutes": 30,
+    "trend_min_span_minutes": 10,
+    "trend_limit_pp_per_hour": 120,
+    "ridge_alpha": 10,
+    "min_anchor_days": 20,
+    "horizon_edges_minutes": [
+      15,
+      30,
+      60,
+      120,
+      240,
+      480,
+      960
+    ],
+    "historical_availability_guard_seconds": 90,
+    "screening": "causal-low20-30elapsed-high150-v1",
+    "training_weight": "one-total-weight-per-day-per-horizon-bucket",
+    "forecast_clamp": [
+      0,
+      110
+    ],
+    "targets": "real-5-minute-grid; interpolated-baseline-not-actuals",
+    "promotion": "none"
+  },
+  "policy_hash": "f374568f775739634d2d748660b007f27e1f535ea621e3c69fdf67626d38c24e",
+  "built_at": "2026-12-24T10:01:26.342003+00:00",
+  "training_before": "2026-12-24",
+  "anchors": [
+    {
+      "h": 12.495853105798638,
+      "coef": [
+        0.16822414726724266,
+        1.471377743439249,
+        3.712801787203634,
+        5.382363510921594,
+        6.738239191848358,
+        3.2290126907880086,
+        -0.03724511683339984,
+        0.08886687014141013,
+        0.03283870302265737,
+        -0.4057370346128164,
+        0.12533630892980718,
+        1.0343699149296077
+      ],
+      "days": 107,
+      "rows": 1291
+    },
+    {
+      "h": 27.546599482289484,
+      "coef": [
+        0.4894813963913939,
+        2.2365692874693295,
+        3.786999714217389,
+        4.551619430515608,
+        5.561112558854165,
+        2.3851355955587183,
+        -0.07952964662418763,
+        0.0954444610276135,
+        -0.12505771261250898,
+        -0.48821416086341407,
+        0.21010893927614502,
+        1.004789985520857
+      ],
+      "days": 107,
+      "rows": 1288
+    },
+    {
+      "h": 49.95542730212358,
+      "coef": [
+        1.5562540915259018,
+        3.275886378144507,
+        4.029842017896216,
+        3.2560948978489637,
+        3.79950857698102,
+        1.3030042041100263,
+        -0.3869788482835765,
+        0.29081492487149097,
+        -0.5397262469310421,
+        -0.7649095461842523,
+        -0.16916289660183806,
+        0.65196621501352
+      ],
+      "days": 107,
+      "rows": 2376
+    },
+    {
+      "h": 94.2356155798301,
+      "coef": [
+        1.5147802092071005,
+        3.0492991985784923,
+        3.5474952174775267,
+        3.1130119665570617,
+        3.426383116044275,
+        0.7613335710572183,
+        -0.3460126094970723,
+        -0.03449013943442161,
+        -0.286540309314963,
+        -1.1918735783006127,
+        0.061798111219923846,
+        0.4410049166123922
+      ],
+      "days": 107,
+      "rows": 4531
+    },
+    {
+      "h": 181.19369029451315,
+      "coef": [
+        2.6887221307584377,
+        3.0684477449152023,
+        3.3747145207490927,
+        2.1242406452077343,
+        2.268197427240752,
+        0.35091131589069074,
+        -0.7258772603977368,
+        -0.15883303110350558,
+        -0.5733385093637666,
+        -1.9092189865502476,
+        -0.04915687165715134,
+        0.3052695342554155
+      ],
+      "days": 107,
+      "rows": 7803
+    },
+    {
+      "h": 349.0608426020639,
+      "coef": [
+        -0.9595621512289167,
+        2.9234070710875777,
+        1.5953689238271849,
+        1.9362014750959713,
+        2.1656759775347596,
+        0.556197272124288,
+        -0.5502479388183309,
+        0.3405991032618705,
+        -0.03182933540322661,
+        0.08218689983718364,
+        0.08305245449068074,
+        0.4071364573985733
+      ],
+      "days": 99,
+      "rows": 10765
+    },
+    {
+      "h": 600.4977648006014,
+      "coef": [
+        -1.8605903328721758,
+        4.203910466938728,
+        2.1715179455713804,
+        1.7055471384658285,
+        1.752615421403187,
+        0.14299149619009394,
+        -0.2974016500342075,
+        0.8405175130164716,
+        -0.03931449022283286,
+        0.20346101415916654,
+        0.23410683223237783,
+        0.6589004745126525
+      ],
+      "days": 83,
+      "rows": 5581
+    }
+  ],
+  "training_days": 107,
+  "training_rows": 33635,
+  "min_trained_horizon_minutes": 11.289133349999998,
+  "max_trained_horizon_minutes": 807.6684056666667,
+  "training_provenance": {
+    "source_sha256": "e2145ffa79ea27d4c4aa6c0697a1838737e009fb40db55ab2d09166ae4bc13ab",
+    "implementation_sha256": "f5a157186c96e503f32d60673f8f9ad60b15a302d9f8eb469a42f2e0fb68e2d0",
+    "history_csv_sha256": null,
+    "label_source": "genuine observations at original timestamps; no actual interpolation",
+    "baseline_source": "captured live snapshots; optional rolling-origin reconstruction for older CSV days",
+    "arrival_limitation": "raw historical arrival times unavailable; 90-second input availability guard",
+    "sensor_limitation": "historical flags may reflect later repairs; not sensor ground truth",
+    "intervals_near_5m": 0,
+    "intervals_near_10m": 0,
+    "intervals_near_15m": 6154,
+    "five_minute_accuracy_verified": false
+  },
+  "offline_evaluation": {
+    "production_mae": 8.241054678884385,
+    "production_note": "captured published forecast interpolated at real target timestamps; older reconstructed dates lack this comparator",
+    "days": 28,
+    "points": 7118,
+    "equal_day_mae": 8.207036734574006,
+    "equal_day_baseline_mae": 9.343145634904621,
+    "bias": -2.1971184047691517,
+    "rmse": 10.600047721410492,
+    "large_miss_rate": 0.04878675807284029,
+    "days_won": 18,
+    "warning": "reconstructed coarse-history evaluation, not live 5m accuracy or a promotion gate",
+    "policy_hash": "f374568f775739634d2d748660b007f27e1f535ea621e3c69fdf67626d38c24e",
+    "split_date": "2026-11-25",
+    "train_days": 79,
+    "training_before": "2026-12-24",
+    "features": [
+      "intercept",
+      "gap_day_20pp",
+      "gap_60m_20pp",
+      "gap_15m_20pp",
+      "gap_last_20pp",
+      "trend_30m_40ppph",
+      "trend_available",
+      "age_15m",
+      "coverage_60m",
+      "coverage_day_8h",
+      "since_open_8h",
+      "last_gap_x_age"
+    ],
+    "evaluation_role": "chronological development check, not an untouched prospective holdout",
+    "temporal_audit": true,
+    "horizons": {
+      "next15": {
+        "production_mae": 4.335892267262266,
+        "production_note": "captured published forecast interpolated at real target timestamps; older reconstructed dates lack this comparator",
+        "days": 28,
+        "points": 287,
+        "equal_day_mae": 4.332053977442015,
+        "equal_day_baseline_mae": 8.433148267640195,
+        "bias": -1.0318653564054403,
+        "rmse": 5.6825877468194275,
+        "large_miss_rate": 0.0,
+        "days_won": 27,
+        "warning": "reconstructed coarse-history evaluation, not live 5m accuracy or a promotion gate"
+      },
+      "15to60": {
+        "production_mae": 6.604831075640393,
+        "production_note": "captured published forecast interpolated at real target timestamps; older reconstructed dates lack this comparator",
+        "days": 28,
+        "points": 808,
+        "equal_day_mae": 6.531916022966797,
+        "equal_day_baseline_mae": 8.583675212411881,
+        "bias": -1.2872816180802023,
+        "rmse": 8.664086465141525,
+        "large_miss_rate": 0.026123876123876122,
+        "days_won": 23,
+        "warning": "reconstructed coarse-history evaluation, not live 5m accuracy or a promotion gate"
+      },
+      "beyond60": {
+        "production_mae": 9.158756480166119,
+        "production_note": "captured published forecast interpolated at real target timestamps; older reconstructed dates lack this comparator",
+        "days": 28,
+        "points": 6023,
+        "equal_day_mae": 9.141467918271426,
+        "equal_day_baseline_mae": 9.69038315682815,
+        "bias": -2.9644793122033946,
+        "rmse": 11.558521168793009,
+        "large_miss_rate": 0.061200454928378785,
+        "days_won": 15,
+        "warning": "reconstructed coarse-history evaluation, not live 5m accuracy or a promotion gate"
+      }
+    }
+  }
+}

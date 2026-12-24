@@ -1,0 +1,21 @@
+{
+  "id": "native-elapsed-5m-v1",
+  "features": ["intercept", "gap_day_20pp", "gap_60m_20pp", "gap_15m_20pp", "gap_last_20pp", "trend_30m_40ppph", "trend_available", "age_15m", "coverage_60m", "coverage_day_8h", "since_open_8h", "last_gap_x_age"],
+  "max_hold_minutes": 15,
+  "min_covered_minutes": 60,
+  "min_span_minutes": 75,
+  "recent_minutes": 60,
+  "fast_minutes": 15,
+  "trend_minutes": 30,
+  "trend_min_span_minutes": 10,
+  "trend_limit_pp_per_hour": 120,
+  "ridge_alpha": 10,
+  "min_anchor_days": 20,
+  "horizon_edges_minutes": [15, 30, 60, 120, 240, 480, 960],
+  "historical_availability_guard_seconds": 90,
+  "screening": "causal-low20-30elapsed-high150-v1",
+  "training_weight": "one-total-weight-per-day-per-horizon-bucket",
+  "forecast_clamp": [0, 110],
+  "targets": "real-5-minute-grid; interpolated-baseline-not-actuals",
+  "promotion": "none"
+}

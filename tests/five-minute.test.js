@@ -11,16 +11,16 @@ test('production entry points never consume the pilot table or modules', () => {
   for (const dir of ['.', 'api', 'docs/js']) {
     for (const name of fs.readdirSync(dir)) {
       if (!/\.(py|js)$/.test(name) || name.startsWith('test_') || name.endsWith('.test.js')
-          || ['five_minute_health.py', 'five_minute_shadow_health.py', 'scrape-5m.js', '_five_minute.js', 'forecast-5m.js', '_shadow_5m.js'].includes(name)) continue;
+          || ['five_minute_health.py', 'five_minute_shadow_health.py', 'scrape-5m.js', '_five_minute.js', 'forecast-5m.js', '_shadow_5m.js', 'native_five_minute.py', 'fetch_native_five_minute.py', 'build_native_five_minute.py', 'native_five_minute_health.py', 'forecast-native-5m.js', '_native_5m.js'].includes(name)) continue;
       const path = `${dir}/${name}`;
       assert.doesNotMatch(fs.readFileSync(path, 'utf8'),
-        /capacity_samples_5m|five_minute_shadow_forecasts|five_minute_health|five_minute_shadow_health|require\(['"]\.\/_(?:five_minute|shadow_5m)['"]\)/, path);
+        /capacity_samples_5m|five_minute_shadow_forecasts|native_five_minute_forecasts|five_minute_health|five_minute_shadow_health|require\(['"]\.\/_(?:five_minute|shadow_5m|native_5m)['"]\)/, path);
     }
   }
   for (const name of fs.readdirSync('.github/workflows')) {
-    if (['five_minute_health.yml', 'five_minute_shadow_health.yml'].includes(name)) continue;
+    if (['five_minute_health.yml', 'five_minute_shadow_health.yml', 'native_five_minute_health.yml'].includes(name)) continue;
     assert.doesNotMatch(fs.readFileSync(`.github/workflows/${name}`, 'utf8'),
-      /scrape-5m|forecast-5m|five_minute_health|five_minute_shadow_health|capacity_samples_5m|five_minute_shadow_forecasts/, name);
+      /scrape-5m|forecast-5m|forecast-native-5m|native_five_minute|five_minute_health|five_minute_shadow_health|capacity_samples_5m|five_minute_shadow_forecasts/, name);
   }
 });
 

@@ -7,6 +7,9 @@
     },
     "api/forecast-5m.js": {
       "maxDuration": 30
+    },
+    "api/forecast-native-5m.js": {
+      "maxDuration": 30
     }
   }
 }

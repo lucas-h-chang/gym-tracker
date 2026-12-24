@@ -1,0 +1,35 @@
+name: Native Five Minute Health
+on:
+  schedule:
+    - cron: '55 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-five-minute-health
+  cancel-in-progress: false
+jobs:
+  score:
+    if: vars.NATIVE_FIVE_MINUTE_SHADOW_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read archived shadow comparisons
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          set -o pipefail
+          python native_five_minute_health.py --days 14 2>&1 | tee native-five-minute-health.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-five-minute-health-${{ github.run_id }}
+          path: native-five-minute-health.txt
+          retention-days: 90

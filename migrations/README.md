@@ -36,6 +36,8 @@ anyone can repeat it.
 
 | 019 | `five_minute_shadow.sql` | ⏳ prepared, **not applied** | Separate immutable backend-only forecast archive. Explicit shadow opt-in and separate cron; no production publication. |
 
+| 020 | `native_five_minute_shadow.sql` | ⏳ prepared, **not applied** | Separate native elapsed-time shadow archive. Requires collection 018; old adapted shadow 019 is not a dependency. |
+
 > `42501 permission denied` means the object **exists** and is locked down.
 > A missing object returns `42P01 relation does not exist`. That difference is what
 > makes this ledger checkable from outside the database.
