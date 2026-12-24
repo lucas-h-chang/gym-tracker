@@ -4,6 +4,9 @@
   "functions": {
     "api/scrape-5m.js": {
       "maxDuration": 30
+    },
+    "api/forecast-5m.js": {
+      "maxDuration": 30
     }
   }
 }

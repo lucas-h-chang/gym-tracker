@@ -1,0 +1,35 @@
+name: Five Minute Shadow Health
+on:
+  schedule:
+    - cron: '35 17 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: five-minute-shadow-health
+  cancel-in-progress: false
+jobs:
+  score:
+    if: vars.FIVE_MINUTE_SHADOW_ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Read archived shadow comparisons
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          set -o pipefail
+          python five_minute_shadow_health.py --days 14 2>&1 | tee five-minute-shadow-health.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: five-minute-shadow-health-${{ github.run_id }}
+          path: five-minute-shadow-health.txt
+          retention-days: 90

@@ -34,6 +34,8 @@ anyone can repeat it.
 | 017 | `weekly_safeupdate.sql` | ✅ applied 2026-09-18 | Explicit non-null weekday predicate satisfies Supabase safeupdate without disabling the guard; transaction/rollback SQL test passes |
 | 018 | `five_minute_collection.sql` | ⏳ prepared, **not applied** | Separate backend-only `capacity_samples_5m`; insert/select only, immutable first sample per tick. Local transactional SQL tests pass. Enable collection only after applying this migration. |
 
+| 019 | `five_minute_shadow.sql` | ⏳ prepared, **not applied** | Separate immutable backend-only forecast archive. Explicit shadow opt-in and separate cron; no production publication. |
+
 > `42501 permission denied` means the object **exists** and is locked down.
 > A missing object returns `42P01 relation does not exist`. That difference is what
 > makes this ledger checkable from outside the database.
