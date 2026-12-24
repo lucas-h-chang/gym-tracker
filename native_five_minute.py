@@ -157,7 +157,7 @@ def screen_pilot(rows, day):
     return out
 
 
-def training_samples(snapshots, raw):
+def training_samples(snapshots, raw, *, historical_screen=False):
     """Reconstructed inputs, captured baseline; labels are ONLY real future readings.
 
     Historical capacity_log has no arrival audit. A 90s input guard is conservative,
@@ -165,6 +165,11 @@ def training_samples(snapshots, raw):
     accuracy. Original source sensor flags can contain later historical repairs.
     """
     days = normalize_history(raw)
+    if historical_screen:
+        from native_history import screen_day
+        screening = screen_day
+    else:
+        screening = screen_pilot
     issues = {}
     for snapshot in sorted(snapshots, key=lambda s: datetime.fromisoformat(s['inserted_at'].replace('Z', '+00:00'))):
         available = datetime.fromisoformat(snapshot['inserted_at'].replace('Z', '+00:00')).astimezone(PT)
@@ -183,7 +188,7 @@ def training_samples(snapshots, raw):
             continue
         points = days.get(day, [])
         cutoff = issue - timedelta(seconds=POLICY['historical_availability_guard_seconds'])
-        observed = screen_pilot([r for r in points if r['time'] <= cutoff
+        observed = screening([r for r in points if r['time'] <= cutoff
                                  and (r['arrival'] is None or r['arrival'] <= issue)], day)
         x = features(observed, snapshot['base'], minute(issue), lo * 60)
         if x is None:
@@ -193,7 +198,7 @@ def training_samples(snapshots, raw):
             slot = point['x'] * 4
             if float(slot).is_integer():
                 published[str(int(slot))] = point['y']
-        for target in screen_pilot(points, day):
+        for target in screening(points, day):
             h = (target['time'] - issue).total_seconds() / 60
             if not target['valid'] or not 0 < h <= POLICY['horizon_edges_minutes'][-1]:
                 continue
@@ -210,14 +215,16 @@ def bucket(h):
     return next((edge for edge in POLICY['horizon_edges_minutes'] if h <= edge), POLICY['horizon_edges_minutes'][-1])
 
 
-def day_weights(rows):
+def day_weights(rows, reference=None, halflife=None):
     counts = defaultdict(int)
     for r in rows:
         counts[r['date']] += 1
-    return np.array([1 / counts[r['date']] for r in rows])
+    from native_history import recency_weight
+    return np.array([(recency_weight(r['date'], reference, halflife) if halflife is not None else 1.)
+                     / counts[r['date']] for r in rows])
 
 
-def fit(rows, built_at, training_before):
+def fit(rows, built_at, training_before, *, halflife=None):
     if not rows or any(r['date'] >= training_before for r in rows):
         raise ValueError('training must be nonempty and strictly before the cutoff')
     anchors = []
@@ -226,12 +233,14 @@ def fit(rows, built_at, training_before):
         n_days = len({r['date'] for r in group})
         if n_days < POLICY['min_anchor_days']:
             continue
-        x, y, w = np.array([r['x'] for r in group]), np.array([r['y'] for r in group]), day_weights(group)
+        x, y, w = np.array([r['x'] for r in group]), np.array([r['y'] for r in group]), day_weights(group, training_before, halflife)
+        if float(w.sum()) < POLICY['min_anchor_days']:
+            continue
         penalty = np.eye(x.shape[1]) * POLICY['ridge_alpha']
         penalty[0, 0] = .001
         coef = np.linalg.solve(x.T @ (w[:, None] * x) + penalty, x.T @ (w * y))
         anchors.append({'h': float(np.average([r['h'] for r in group], weights=w)),
-                        'coef': coef.tolist(), 'days': n_days, 'rows': len(group)})
+                        'coef': coef.tolist(), 'days': n_days, 'effective_days': float(w.sum()), 'rows': len(group)})
     if not anchors:
         raise ValueError('insufficient distinct training days')
     return {'version': 1, 'policy': POLICY, 'policy_hash': POLICY_HASH,

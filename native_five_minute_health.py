@@ -43,9 +43,10 @@ def pair(issues, actuals):
     return points
 
 
-def render(issues, raw_actuals):
+def _render_cohort(issues, raw_actuals):
     points = pair(issues, flag_outages(normalize(raw_actuals)))
     lines = [f'NATIVE FIVE-MINUTE SHADOW — {POLICY}',
+             f"Model cohort: {issues[0]['payload'].get('model_hash', 'unversioned') if issues else 'none'}",
              f'Archived issues: {len(issues)}; paired issue/targets: {len(points)}',
              'New fitted elapsed-time model; native_5m/10m/15m share coefficients and issue/target pairs. No automatic promotion.',
              'Targets are genuine 5-minute grid points; actuals are on-time observed pilot counts (<=90s delay). Unsupported trained horizons are excluded.',
@@ -73,6 +74,22 @@ def render(issues, raw_actuals):
     healthy = bool(points) and len(versions) == 1
     lines.append('Pairing: ' + ('AVAILABLE' if healthy else 'WATCH — no pairs or mixed policies'))
     return '\n'.join(lines), healthy
+
+
+
+def render(issues, raw_actuals):
+    """Never pool predictions from different fitted models as one experiment."""
+    cohorts = defaultdict(list)
+    for row in issues:
+        cohorts[(row['payload'].get('model_hash'), row['payload'].get('policy_hash'))].append(row)
+    if len(cohorts) <= 1:
+        return _render_cohort(issues, raw_actuals)
+    reports, health = ['Multiple model cohorts; each scored separately. Different date coverage is not a matched model comparison.'], []
+    for cohort in cohorts.values():
+        report, healthy = _render_cohort(cohort, raw_actuals)
+        reports.append(report)
+        health.append(healthy)
+    return '\n\n'.join(reports), all(health)
 
 
 def read_rows(sb, table, columns, lower, upper, key):
