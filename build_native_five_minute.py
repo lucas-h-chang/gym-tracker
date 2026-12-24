@@ -24,12 +24,12 @@ def csv_rows(path):
             flag = row.get('sensor_ok', 'true').strip().lower()
             if flag not in ('', 'true', 'false', '1', '0'):
                 raise ValueError('sensor_ok must be true/false or 1/0')
-            rows.append({'timestamp': row['timestamp'], 'people_count': float(row['people_count']),
+            rows.append({'timestamp': row['timestamp'], 'people_count': float(row['people_count']) if row['people_count'].strip() else None,
                          'sensor_ok': flag not in ('false', '0')})
     return rows
 
 
-def reconstruct_older(raw, excluded_dates):
+def reconstruct_older(raw, excluded_dates, training_since):
     """Existing rolling-origin baseline, genuine coarse inputs and labels.
 
     Curve origin precedes each target month; trailing residuals use earlier days.
@@ -42,14 +42,19 @@ def reconstruct_older(raw, excluded_dates):
     clean = [{'timestamp': row['time'].isoformat(), 'people_count': row['actual'] * 1.5}
              for points in days.values() for row in points if row['valid']]
     frame = pd.DataFrame(clean)
-    frame['timestamp'] = pd.to_datetime(frame['timestamp'], utc=True).dt.tz_convert(nm.PT).dt.tz_localize(None)
+    frame['timestamp'] = pd.to_datetime(frame['timestamp'], utc=True, format='ISO8601').dt.tz_convert(nm.PT).dt.tz_localize(None)
     slots = cm.prepare_slots(frame)
     dates, actual = cd.build_day_matrix(slots)
-    curve, origins = cd.build_base_matrix(slots, dates)
+    # Prior 28 days need honest raw-curve residuals for the first native day.
+    from datetime import date
+    first_origin = date.fromisoformat(training_since) - timedelta(days=28)
+    first_origin = first_origin.replace(day=1)
+    monthly = [d for d in cd.origins_through(max(dates)) if d >= first_origin]
+    curve, origins = cd.build_base_matrix(slots, dates, origins=monthly)
     baseline = cd.apply_28day_correction(dates, actual, curve)
     out = []
     for i, day in enumerate(dates):
-        if day.isoformat() in excluded_dates or day not in origins:
+        if day.isoformat() < training_since or day.isoformat() in excluded_dates or day not in origins:
             continue
         lo, hi = nm.get_open_hours(day.strftime('%A'), day)
         base = {str(s): float(v) for s, v in enumerate(baseline[i]) if nm.math.isfinite(v)}
@@ -67,6 +72,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-json', required=True)
     parser.add_argument('--history-csv')
+    parser.add_argument('--training-since', help='inclusive native-fit date; older data remains baseline context only')
     parser.add_argument('--output', default='models/native_five_minute.json')
     parser.add_argument('--report', default='/tmp/rsf-native-five-minute-report.json')
     parser.add_argument('--training-before', required=True, help='exclusive PT date cutoff, YYYY-MM-DD')
@@ -77,12 +83,16 @@ def main():
     cutoff = datetime.fromisoformat(args.training_before).date()
     if cutoff > datetime.now(nm.PT).date():
         parser.error('training cutoff cannot be in the future')
+    args.training_before = cutoff.isoformat()
+    args.training_since = args.training_since or (cutoff - timedelta(days=365)).isoformat()
+    if datetime.fromisoformat(args.training_since).date() >= cutoff:
+        parser.error('training-since must precede training-before')
     source = json.loads(Path(args.source_json).read_text())
     raw, snapshots = nm.merge_complete_pilot_days(source['history'], source.get('pilot', [])), source['snapshots']
     if args.history_csv:
         raw += csv_rows(args.history_csv)
-        snapshots += reconstruct_older(raw, {r['date'] for r in snapshots})
-    snapshots = [r for r in snapshots if r['date'] < args.training_before]
+        snapshots += reconstruct_older(raw, {r['date'] for r in snapshots}, args.training_since)
+    snapshots = [r for r in snapshots if args.training_since <= r['date'] < args.training_before]
     rows = nm.training_samples(snapshots, raw)
     days = sorted({r['date'] for r in rows})
     if len(days) < args.holdout_days + 30:
@@ -104,9 +114,13 @@ def main():
             report['horizons'][name] = nm.evaluate(candidate, subset)
     model = nm.fit(rows, built, args.training_before)
     source_intervals = []
-    for points in nm.normalize_history(raw).values():
+    for day, points in nm.normalize_history(raw).items():
+        if not args.training_since <= day.isoformat() < args.training_before:
+            continue
         source_intervals += [(b['time'] - a['time']).total_seconds() / 60 for a, b in zip(points, points[1:])]
+    model['training_since'] = args.training_since
     model['training_provenance'] = {
+        'rows_without_usable_count': sum(r.get('people_count') is None for r in raw),
         'source_sha256': hashlib.sha256(Path(args.source_json).read_bytes()).hexdigest(),
         'implementation_sha256': hashlib.sha256(b''.join(Path(name).read_bytes() for name in ['native_five_minute.py', 'build_native_five_minute.py', 'api/_native_5m.js'])).hexdigest(),
         'history_csv_sha256': hashlib.sha256(Path(args.history_csv).read_bytes()).hexdigest() if args.history_csv else None,

@@ -202,7 +202,7 @@ def training_samples(snapshots, raw):
                 samples.append({'date': str(day), 'issue_at': issue.isoformat(), 'target_at': target['time'].isoformat(),
                                 'baseline_available_at': snapshot['inserted_at'], 'last_input_at': observed[-1]['time'].isoformat(),
                                 'x': x, 'h': h, 'y': target['actual'] - b, 'baseline': b,
-                                'actual': target['actual'], 'production': baseline_at(published, target['minute'])})
+                                'actual': target['actual'], 'production': baseline_at(published, target['minute']) if 'preds' in snapshot and snapshot.get('source') != 'reconstructed' else None})
     return samples
 
 

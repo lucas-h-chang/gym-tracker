@@ -65,6 +65,7 @@ def test_actual_targets_stay_at_original_timestamps_and_inputs_precede_issue():
                   'inserted_at': '2026-12-21T09:00:20-08:00', 'base': BASE}]
     samples = nm.training_samples(snapshots, raw)
     assert samples
+    assert all(r['production'] is None for r in samples)  # no fabricated served comparator
     actual_times = {r['timestamp'] for r in raw}
     assert all(r['target_at'] in actual_times for r in samples)
     assert all(datetime.fromisoformat(r['last_input_at']) < datetime.fromisoformat(r['issue_at'])
